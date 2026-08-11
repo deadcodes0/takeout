@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--必须与接口全限定名完全一致-->
+<!--// Java 接口-->
+<!--package mapper;  // 包名-->
+<!--public interface CarMapper {  // 接口名-->
+<!--// ...-->
+<!--}-->
+<mapper namespace="com.sky.mapper.ReportMapper">
+
+    <select id="selectTurnoverByDateRange" resultType="com.sky.dto.DailyTurnoverDTO">
+        <![CDATA[
+        SELECT
+            DATE(o.order_time) AS date, SUM(o.amount) AS turnover
+        FROM
+            orders o
+        WHERE
+            o.order_time >= #{beginDate} AND o.order_time < DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+          AND
+            status = #{status}
+        GROUP BY
+            DATE(o.order_time)
+        ]]>
+    </select>
+    <select id="selectUserByDateRange" resultType="com.sky.dto.UserReportDTO">
+        <![CDATA[
+        SELECT
+            DATE(create_time) AS date,
+            COUNT(*) AS newUser
+        FROM
+            user
+        WHERE
+            create_time >= #{beginDate} AND create_time < DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+        GROUP BY
+            DATE(create_time)
+        ORDER BY
+            date;
+        ]]>
+    </select>
+    <select id="selectOrdersByDateRange" resultType="com.sky.dto.OrderReportDTO">
+    <![CDATA[
+        SELECT
+            DATE(order_time) AS date,
+            COUNT(*) AS orderCount,
+            SUM(IF(status = #{status}, 1, 0)) AS validOrderCount
+        FROM
+            orders
+        WHERE
+            order_time >= #{beginDate} AND order_time < #{endDatePlusOne}  -- endDate 当天 00:00:00 ~ 23:59:59
+        GROUP BY
+            DATE(order_time);
+    ]]>
+    </select>
+    <select id="selectSalesTopN" resultType="com.sky.dto.SalesTopNReportDTO">
+    <![CDATA[
+        SELECT
+            MIN(od.name) AS name,
+            SUM(od.number) AS number
+        FROM
+            orders o INNER JOIN order_detail od ON o.id = od.order_id
+        WHERE
+            status = #{status}
+        AND
+            #{beginDate} <= o.order_time AND o.order_time < #{endDatePlusOne}
+        GROUP BY
+            IF(od.dish_id != -1, od.dish_id, od.setmeal_id)
+        ORDER BY
+            number DESC
+        LIMIT #{n}
+    ]]>
+    </select>
+</mapper>

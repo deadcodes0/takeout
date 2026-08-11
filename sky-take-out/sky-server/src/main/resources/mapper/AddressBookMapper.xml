@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--必须与接口全限定名完全一致-->
+<!--// Java 接口-->
+<!--package mapper;  // 包名-->
+<!--public interface CarMapper {  // 接口名-->
+<!--// ...-->
+<!--}-->
+<mapper namespace="com.sky.mapper.AddressBookMapper">
+
+    <insert id="insert">
+        INSERT INTO address_book
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            user_id,
+            phone,
+            <if test="consignee != null">consignee,</if>
+            <if test="sex != null">sex,</if>
+            <if test="provinceCode != null">province_code,</if>
+            <if test="provinceName != null">province_name,</if>
+            <if test="cityCode != null">city_code,</if>
+            <if test="cityName != null">city_name,</if>
+            <if test="districtCode != null">district_code,</if>
+            <if test="districtName != null">district_name,</if>
+            <if test="detail != null">detail,</if>
+            <if test="label != null">label,</if>
+            <if test="isDefault != null">is_default,</if>
+            <if test="latitude != null">latitude,</if>
+            <if test="longitude != null">longitude,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            #{userId},
+            #{phone},
+            <if test="consignee != null">#{consignee},</if>
+            <if test="sex != null">#{sex},</if>
+            <if test="provinceCode != null">#{provinceCode},</if>
+            <if test="provinceName != null">#{provinceName},</if>
+            <if test="cityCode != null">#{cityCode},</if>
+            <if test="cityName != null">#{cityName},</if>
+            <if test="districtCode != null">#{districtCode},</if>
+            <if test="districtName != null">#{districtName},</if>
+            <if test="detail != null">#{detail},</if>
+            <if test="label != null">#{label},</if>
+            <if test="isDefault != null">#{isDefault},</if>
+            <if test="latitude != null">#{latitude},</if>
+            <if test="longitude != null">#{longitude},</if>
+        </trim>
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.AddressBook">
+        UPDATE address_book
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="consignee != null and consignee != ''">consignee = #{consignee},</if>
+            <if test="sex != null and sex != ''">sex = #{sex},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="provinceCode != null and provinceCode != ''">province_code = #{provinceCode},</if>
+            <if test="provinceName != null and provinceName != ''">province_name = #{provinceName},</if>
+            <if test="cityCode != null and cityCode != ''">city_code = #{cityCode},</if>
+            <if test="cityName != null and cityName != ''">city_name = #{cityName},</if>
+            <if test="districtCode != null and districtCode != ''">district_code = #{districtCode},</if>
+            <if test="districtName != null and districtName != ''">district_name = #{districtName},</if>
+            <if test="detail != null and detail != ''">detail = #{detail},</if>
+            <if test="label != null and label != ''">label = #{label},</if>
+            <if test="isDefault != null">is_default = #{isDefault},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="getByConditions" resultType="com.sky.entity.AddressBook">
+        SELECT *
+        FROM address_book
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="consignee != null and consignee != ''">
+                AND consignee LIKE CONCAT('%', #{consignee}, '%')
+            </if>
+            <if test="sex != null and sex != ''">
+                AND sex = #{sex}
+            </if>
+            <if test="phone != null and phone != ''">
+                AND phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="provinceCode != null and provinceCode != ''">
+                AND province_code = #{provinceCode}
+            </if>
+            <if test="provinceName != null and provinceName != ''">
+                AND province_name LIKE CONCAT('%', #{provinceName}, '%')
+            </if>
+            <if test="cityCode != null and cityCode != ''">
+                AND city_code = #{cityCode}
+            </if>
+            <if test="cityName != null and cityName != ''">
+                AND city_name LIKE CONCAT('%', #{cityName}, '%')
+            </if>
+            <if test="districtCode != null and districtCode != ''">
+                AND district_code = #{districtCode}
+            </if>
+            <if test="districtName != null and districtName != ''">
+                AND district_name LIKE CONCAT('%', #{districtName}, '%')
+            </if>
+            <if test="detail != null and detail != ''">
+                AND detail LIKE CONCAT('%', #{detail}, '%')
+            </if>
+            <if test="label != null and label != ''">
+                AND label LIKE CONCAT('%', #{label}, '%')
+            </if>
+            <if test="isDefault != null">
+                AND is_default = #{isDefault}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+</mapper>

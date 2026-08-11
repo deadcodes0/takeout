@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sky.mapper.OrderMapper">
+
+    <!-- 订单基础信息的 resultMap（orders 表字段） -->
+    <resultMap id="BaseOrderResultMap" type="com.sky.entity.Orders">
+        <id column="order_id" property="id" />
+        <result column="number" property="number" />
+        <result column="status" property="status" />
+        <result column="user_id" property="userId" />
+        <result column="address_book_id" property="addressBookId" />
+        <result column="order_time" property="orderTime" />
+        <result column="checkout_time" property="checkoutTime" />
+        <result column="pay_method" property="payMethod" />
+        <result column="pay_status" property="payStatus" />
+        <result column="amount" property="amount" />
+        <result column="remark" property="remark" />
+        <result column="phone" property="phone" />
+        <result column="address" property="address" />
+        <result column="user_name" property="userName" />
+        <result column="consignee" property="consignee" />
+        <result column="cancel_reason" property="cancelReason" />
+        <result column="rejection_reason" property="rejectionReason" />
+        <result column="cancel_time" property="cancelTime" />
+        <result column="estimated_delivery_time" property="estimatedDeliveryTime" />
+        <result column="delivery_status" property="deliveryStatus" />
+        <result column="delivery_time" property="deliveryTime" />
+        <result column="pack_amount" property="packAmount" />
+        <result column="tableware_number" property="tablewareNumber" />
+        <result column="tableware_status" property="tablewareStatus" />
+        <result column="coupon_amount" property="couponAmount" />
+        <result column="coupon_ids" property="couponIds" />
+        <result column="coupon_snapshots" property="couponSnapshots" />
+    </resultMap>
+
+    <!-- OrderVO 的 resultMap，继承订单基础信息，并包含明细集合 -->
+    <resultMap id="OrderVOResultMap" type="com.sky.vo.OrderVO" extends="com.sky.mapper.OrderMapper.BaseOrderResultMap">
+        <!-- 评价字段映射 -->
+        <result column="reviewed" property="reviewed" />
+        <result column="reviewScore" property="reviewScore" />
+        <result column="reviewComment" property="reviewComment" />
+        <result column="reviewTime" property="reviewTime" />
+        <!-- 订单明细集合：一对多映射 -->
+        <collection property="orderDetailList" ofType="com.sky.entity.OrderDetail">
+            <id column="detail_id" property="id" />
+            <result column="detail_name" property="name" />
+            <result column="detail_image" property="image" />
+            <result column="detail_order_id" property="orderId" />
+            <result column="dish_id" property="dishId" />
+            <result column="setmeal_id" property="setmealId" />
+            <result column="dish_flavor" property="dishFlavor" />
+            <result column="detail_number" property="number" />
+            <result column="detail_amount" property="amount" />
+        </collection>
+    </resultMap>
+
+    <resultMap id="OrdersDetailsDTO" type="com.sky.dto.OrdersDetailsDTO" extends="com.sky.mapper.OrderMapper.BaseOrderResultMap">
+        <!-- 订单明细集合：一对多映射 -->
+        <collection property="orderDetailList" ofType="com.sky.entity.OrderDetail">
+            <id column="detail_id" property="id" />
+            <result column="detail_name" property="name" />
+            <result column="detail_image" property="image" />
+            <result column="detail_order_id" property="orderId" />
+            <result column="dish_id" property="dishId" />
+            <result column="setmeal_id" property="setmealId" />
+            <result column="dish_flavor" property="dishFlavor" />
+            <result column="detail_number" property="number" />
+            <result column="detail_amount" property="amount" />
+        </collection>
+    </resultMap>
+    <!-- LEFT JOIN 查询订单及其明细 -->
+    <select id="selectOrderDetailById" resultMap="OrderVOResultMap">
+        SELECT
+            o.id                 AS order_id,
+            o.number,
+            o.status,
+            o.user_id,
+            o.address_book_id,
+            o.order_time,
+            o.checkout_time,
+            o.pay_method,
+            o.pay_status,
+            o.amount,
+            o.remark,
+            o.phone,
+            o.address,
+            o.user_name,
+            o.consignee,
+            o.cancel_reason,
+            o.rejection_reason,
+            o.cancel_time,
+            o.estimated_delivery_time,
+            o.delivery_status,
+            o.delivery_time,
+            o.pack_amount,
+            o.tableware_number,
+            o.tableware_status,
+            o.coupon_amount,
+            o.coupon_ids,
+            o.coupon_snapshots,
+            od.id                AS detail_id,
+            od.name              AS detail_name,
+            od.image             AS detail_image,
+            od.order_id          AS detail_order_id,
+            od.dish_id,
+            od.setmeal_id,
+            od.dish_flavor,
+            od.number            AS detail_number,
+            od.amount            AS detail_amount,
+            CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS reviewed,
+            r.score              AS reviewScore,
+            r.comment            AS reviewComment,
+            r.create_time        AS reviewTime
+        FROM orders o
+                 LEFT JOIN order_detail od ON o.id = od.order_id
+                 LEFT JOIN review r ON o.id = r.order_id
+        WHERE o.id = #{orderId}
+        ORDER BY o.id, od.id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="number != null">number,</if>
+            <if test="status != null">status,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="addressBookId != null">address_book_id,</if>
+            <if test="orderTime != null">order_time,</if>
+            <if test="checkoutTime != null">checkout_time,</if>
+            <if test="payMethod != null">pay_method,</if>
+            <if test="payStatus != null">pay_status,</if>
+            <if test="amount != null">amount,</if>
+            <if test="remark != null">remark,</if>
+            <if test="phone != null">phone,</if>
+            <if test="address != null">address,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="consignee != null">consignee,</if>
+            <if test="cancelReason != null">cancel_reason,</if>
+            <if test="rejectionReason != null">rejection_reason,</if>
+            <if test="cancelTime != null">cancel_time,</if>
+            <if test="estimatedDeliveryTime != null">estimated_delivery_time,</if>
+            <if test="deliveryStatus != null">delivery_status,</if>
+            <if test="deliveryTime != null">delivery_time,</if>
+            <if test="packAmount != null">pack_amount,</if>
+            <if test="tablewareNumber != null">tableware_number,</if>
+            <if test="tablewareStatus != null">tableware_status,</if>
+            <if test="couponAmount != null">coupon_amount,</if>
+            <if test="couponIds != null">coupon_ids,</if>
+            <if test="couponSnapshots != null">coupon_snapshots,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="number != null">#{number},</if>
+            <if test="status != null">#{status},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="addressBookId != null">#{addressBookId},</if>
+            <if test="orderTime != null">#{orderTime},</if>
+            <if test="checkoutTime != null">#{checkoutTime},</if>
+            <if test="payMethod != null">#{payMethod},</if>
+            <if test="payStatus != null">#{payStatus},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="address != null">#{address},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="consignee != null">#{consignee},</if>
+            <if test="cancelReason != null">#{cancelReason},</if>
+            <if test="rejectionReason != null">#{rejectionReason},</if>
+            <if test="cancelTime != null">#{cancelTime},</if>
+            <if test="estimatedDeliveryTime != null">#{estimatedDeliveryTime},</if>
+            <if test="deliveryStatus != null">#{deliveryStatus},</if>
+            <if test="deliveryTime != null">#{deliveryTime},</if>
+            <if test="packAmount != null">#{packAmount},</if>
+            <if test="tablewareNumber != null">#{tablewareNumber},</if>
+            <if test="tablewareStatus != null">#{tablewareStatus},</if>
+            <if test="couponAmount != null">#{couponAmount},</if>
+            <if test="couponIds != null">#{couponIds},</if>
+            <if test="couponSnapshots != null">#{couponSnapshots},</if>
+        </trim>
+    </insert>
+    <update id="update" parameterType="com.sky.entity.Orders">
+        update orders
+        <set>
+            <if test="cancelReason != null and cancelReason!='' ">
+                cancel_reason=#{cancelReason},
+            </if>
+            <if test="rejectionReason != null and rejectionReason!='' ">
+                rejection_reason=#{rejectionReason},
+            </if>
+            <if test="cancelTime != null">
+                cancel_time=#{cancelTime},
+            </if>
+            <if test="payStatus != null">
+                pay_status=#{payStatus},
+            </if>
+            <if test="payMethod != null">
+                pay_method=#{payMethod},
+            </if>
+            <if test="checkoutTime != null">
+                checkout_time=#{checkoutTime},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="deliveryTime != null">
+                delivery_time = #{deliveryTime}
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+    <update id="cancelWithVersion">
+        UPDATE
+            sky_take_out.orders
+        SET
+            status = #{status},
+            cancel_time = NOW(),
+            version = version + 1
+        WHERE
+            id = #{id} AND version = #{oldVersion}
+    </update>
+
+    <select id="pageQuery" resultType="com.sky.vo.OrderVO">
+
+    </select>
+    <select id="getByUserIdAndStatus" resultType="com.sky.entity.Orders">
+        SELECT *
+        FROM sky_take_out.orders
+        WHERE user_id = #{userId}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY order_time DESC
+    </select>
+
+    <!-- 查询历史订单VO（包含评价信息） -->
+    <select id="getOrderVOByUserIdAndStatus" resultType="com.sky.vo.OrderVO">
+        SELECT
+            o.id,
+            o.number,
+            o.status,
+            o.user_id,
+            o.address_book_id,
+            o.order_time,
+            o.checkout_time,
+            o.pay_method,
+            o.pay_status,
+            o.amount,
+            o.remark,
+            o.phone,
+            o.address,
+            o.user_name,
+            o.consignee,
+            o.cancel_reason,
+            o.rejection_reason,
+            o.cancel_time,
+            o.estimated_delivery_time,
+            o.delivery_status,
+            o.delivery_time,
+            o.pack_amount,
+            o.tableware_number,
+            o.tableware_status,
+            o.coupon_amount,
+            o.coupon_ids,
+            o.coupon_snapshots,
+            o.version,
+            CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS reviewed,
+            r.score AS reviewScore,
+            r.comment AS reviewComment,
+            r.create_time AS reviewTime
+        FROM orders o
+        LEFT JOIN review r ON o.id = r.order_id
+        WHERE o.user_id = #{userId}
+        <if test="status != null">
+            AND o.status = #{status}
+        </if>
+        ORDER BY o.order_time DESC
+    </select>
+
+    <select id="getByConditions" resultType="com.sky.entity.Orders">
+        SELECT *
+        FROM orders
+            <where>
+            <if test="number != null and number != ''">
+                AND number LIKE CONCAT('%', #{number}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="beginTime != null">
+                <![CDATA[ AND order_time >= #{beginTime} ]]>
+            </if>
+            <if test="endTime != null">
+                <![CDATA[ AND order_time < #{endTime} ]]>
+            </if>
+        </where>
+        ORDER BY order_time DESC
+    </select>
+
+    <!-- 根据订单状态和时间范围统计营业额 -->
+    <select id="sumAmountByStatusAndTime" resultType="java.lang.Double">
+        SELECT SUM(amount) FROM orders
+        WHERE status = #{status}
+        AND order_time &gt;= #{begin}
+        AND order_time &lt;= #{end}
+    </select>
+
+    <!-- 根据订单状态和时间范围统计订单数量 -->
+    <select id="countByStatusAndTime" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM orders
+        WHERE status = #{status}
+        AND order_time &gt;= #{begin}
+        AND order_time &lt;= #{end}
+    </select>
+
+    <!-- 根据时间范围统计订单数量 -->
+    <select id="countByTime" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM orders
+        WHERE order_time &gt;= #{begin}
+        AND order_time &lt;= #{end}
+    </select>
+
+    <!-- 根据订单状态统计订单数量 -->
+    <select id="countByStatus" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM orders WHERE status = #{status}
+    </select>
+
+    <!-- 统计所有订单数量 -->
+    <select id="countAll" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM orders
+    </select>
+</mapper>

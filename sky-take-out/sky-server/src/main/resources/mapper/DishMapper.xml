@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.DishMapper">
+    <resultMap id="DishVOMap" type="com.sky.vo.DishVO">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="price" property="price"/>
+        <result column="image" property="image"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="category_name" property="categoryName"/>
+
+        <collection property="flavors" ofType="com.sky.entity.DishFlavor">
+            <id column="flavor_id" property="id"/>
+            <result column="flavor_dish_id" property="dishId"/>
+            <result column="flavor_name" property="name"/>
+            <result column="flavor_value" property="value"/>
+        </collection>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.sky.entity.Dish" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO dish
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            name,
+            <if test="categoryId != null">category_id,</if>
+            <if test="price != null">price,</if>
+            <if test="image != null">image,</if>
+            <if test="description != null">description,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="createUser != null">create_user,</if>
+            <if test="updateUser != null">update_user,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            #{name},
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="price != null">#{price},</if>
+            <if test="image != null">#{image},</if>
+            <if test="description != null">#{description},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="createUser != null">#{createUser},</if>
+            <if test="updateUser != null">#{updateUser},</if>
+        </trim>
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.Dish">
+        UPDATE dish
+        <set>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="categoryId != null">
+                category_id = #{categoryId},
+            </if>
+            <if test="price != null">
+                price = #{price},
+            </if>
+            <if test="image != null and image != ''">
+                image = #{image},
+            </if>
+            <if test="description != null and description != ''">
+                description = #{description},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+            <if test="createUser != null">
+                create_user = #{createUser},
+            </if>
+            <if test="updateUser != null">
+                update_user = #{updateUser},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <delete id="deleteBatch">
+        DELETE FROM sky_take_out.dish
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="pageQuery" resultType="com.sky.vo.DishVO">
+        SELECT
+        dish.*, category.name AS categoryName
+        FROM dish, category
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="categoryId != null">
+                AND category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            dish.category_id = category.id
+        </where>
+        ORDER BY id DESC
+    </select>
+    <select id="getByConditions" resultType="com.sky.entity.Dish">
+        SELECT * FROM sky_take_out.dish
+        <where>
+            <if test="id != null">
+                id = #{id}
+            </if>
+            <if test="categoryId != null">
+                AND category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+    <select id="getDishVOByCategoryId" resultMap="DishVOMap">
+        SELECT
+            d.id, d.name, d.category_id, d.price, d.image, d.description, d.status, d.update_time,
+            c.name AS category_name,
+            df.id AS flavor_id, df.dish_id AS dish_id, df.name AS flavor_name, df.value AS flavor_value
+        FROM dish d
+                 LEFT JOIN dish_flavor df ON d.id = df.dish_id
+                 LEFT JOIN category c ON c.id = d.category_id
+        WHERE
+            d.category_id = #{categoryId} AND d.status = #{status}
+    </select>
+    <select id="getCategoryIdsByIds" resultType="java.lang.Long">
+        SELECT DISTINCT category_id
+        FROM dish
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 根据菜品状态统计菜品数量 -->
+    <select id="countByStatus" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM dish WHERE status = #{status}
+    </select>
+</mapper>

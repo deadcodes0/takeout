@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.mapper.ShoppingCartMapper">
+
+    <insert id="insertOrUpdate" parameterType="com.sky.entity.ShoppingCart">
+        INSERT INTO
+            shopping_cart
+            (user_id, dish_id, setmeal_id, dish_flavor, name, image, number, amount)
+        VALUES
+            (#{userId}, #{dishId}, #{setmealId}, #{dishFlavor}, #{name}, #{image}, #{number}, #{amount})
+        ON DUPLICATE KEY UPDATE
+            dish_flavor = #{ dishFlavor },
+            name = #{ name },
+            image = #{ image },
+            number = number + 1
+#         在数据库更新 防止并发问题
+    </insert>
+    <insert id="insertBatch" parameterType="list">
+        INSERT INTO shopping_cart (
+        user_id, dish_id, setmeal_id, dish_flavor,name, image, number, amount
+        ) VALUES
+        <foreach collection="shoppingCarts" item="item" separator=",">
+            (
+                #{item.userId}, #{item.dishId}, #{item.setmealId}, #{item.dishFlavor},
+                #{item.name}, #{item.image}, #{item.number}, #{item.amount}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateNumber">
+        UPDATE
+            sky_take_out.shopping_cart
+        SET
+            number = number - 1
+        WHERE
+            user_id = #{userId}
+        AND
+            (dish_id = #{dishId} AND setmeal_id = -1
+                OR
+             dish_id = -1 AND setmeal_id = #{setmealId})
+        AND number > 0
+    </update>
+
+    <delete id="deleteOne">
+        DELETE
+        FROM
+            shopping_cart
+        WHERE
+            user_id = #{userId}
+          AND
+            (dish_id = #{dishId} AND setmeal_id = -1
+                OR
+             dish_id = -1 AND setmeal_id = #{setmealId})
+    </delete>
+
+
+    <select id="listByUserId" resultType="com.sky.entity.ShoppingCart">
+        SELECT
+            sc.id, sc.name, sc.image, user_id, dish_id, setmeal_id, dish_flavor, number, sc.create_time,
+            COALESCE(d.price, s.price) AS amount
+        FROM
+            shopping_cart sc
+                LEFT JOIN
+            dish d ON sc.dish_id = d.id AND sc.setmeal_id = -1
+                LEFT JOIN
+            setmeal s ON sc.setmeal_id = s.id AND sc.dish_id = -1
+        WHERE
+            sc.user_id = #{userId}
+    </select>
+    <select id="getNumber" resultType="java.lang.Long">
+        SELECT
+            number
+        FROM
+            shopping_cart
+        WHERE
+            user_id = #{userId} AND dish_flavor = #{dishFlavor}
+        AND
+            (dish_id = #{dishId} AND setmeal_id = -1
+                 OR
+             dish_id = -1 AND setmeal_id = #{setmealId})
+    </select>
+</mapper>

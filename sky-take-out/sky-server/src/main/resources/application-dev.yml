@@ -1,0 +1,29 @@
+sky:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: localhost
+    port: 3306
+    database: sky_take_out
+    username: root
+    password: 123456
+  alioss:
+    endpoint: oss-cn-guangzhou.aliyuncs.com
+    accessKeyId: your-access-key-id
+    accessKeySecret: your-access-key-secret
+    bucket-name: lk111-bucket
+  redis:
+    host: localhost
+    port: 6379
+    password: 123456
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+  wechat:
+    appid: wxa417de5bbc189234 
+    secret: 25255d41f338eb480e4ccbb9bde677b6
+    # 微信服务号配置（用于网页授权扫码登录）
+    mp-appid: wx220cb89ee96da4a3
+    mp-secret: dcdb15a41430a2fde5cd6a915cb34ad5
+    mp-redirect-uri: https://55f702c1.r38.cpolar.top/user/qr-login/callback

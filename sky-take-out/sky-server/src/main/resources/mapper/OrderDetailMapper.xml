@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--必须与接口全限定名完全一致-->
+<!--// Java 接口-->
+<!--package mapper;  // 包名-->
+<!--public interface CarMapper {  // 接口名-->
+<!--// ...-->
+<!--}-->
+<mapper namespace="com.sky.mapper.OrderDetailMapper">
+
+    <insert id="insertBatch">
+        INSERT INTO order_detail (
+        name, image, order_id, dish_id, setmeal_id, dish_flavor, number, amount
+        ) VALUES
+        <foreach collection="orderDetailList" item="item" separator=",">
+            (
+                #{item.name},
+                #{item.image},
+                #{item.orderId},
+                #{item.dishId},
+                #{item.setmealId},
+                #{item.dishFlavor},
+                #{item.number},
+                #{item.amount}
+            )
+        </foreach>
+    </insert>
+    <select id="getByOrders" resultType="com.sky.entity.OrderDetail">
+        SELECT *
+        FROM sky_take_out.order_detail
+        WHERE order_id IN
+        <foreach collection="orders" item="order" open="(" separator="," close=")">
+            #{order.id}
+        </foreach>
+    </select>
+
+    <select id="getByOrderVOs" resultType="com.sky.entity.OrderDetail">
+        SELECT *
+        FROM sky_take_out.order_detail
+        WHERE order_id IN
+        <foreach collection="orderVOs" item="orderVO" open="(" separator="," close=")">
+            #{orderVO.id}
+        </foreach>
+    </select>
+</mapper>

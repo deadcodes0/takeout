@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.CouponMapper">
+
+    <insert id="insertTemplate" parameterType="com.sky.entity.CouponTemplate" useGeneratedKeys="true" keyProperty="id">
+        insert into coupon_template (name, image, description, is_stackable,
+                                     discount_type, discount_value, max_discount_amount, min_amount,
+                                     valid_start_time, valid_end_time, total_stock, remaining_stock,
+                                     per_user_limit, status, create_time, update_time)
+        values (#{name}, #{image}, #{description}, #{isStackable},
+                #{discountType}, #{discountValue}, #{maxDiscountAmount}, #{minAmount},
+                #{validStartTime}, #{validEndTime}, #{totalStock}, #{remainingStock},
+                #{perUserLimit}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <insert id="insertUserCoupon" parameterType="com.sky.entity.UserCoupon" useGeneratedKeys="true" keyProperty="id">
+        insert into user_coupon (template_id, user_id, name, image, description, is_stackable,
+                                 discount_type, discount_value, max_discount_amount, min_amount,
+                                 valid_start_time, valid_end_time, status, create_time)
+        values (#{templateId}, #{userId}, #{name}, #{image}, #{description}, #{isStackable},
+                #{discountType}, #{discountValue}, #{maxDiscountAmount}, #{minAmount},
+                #{validStartTime}, #{validEndTime}, #{status}, #{createTime})
+    </insert>
+
+    <update id="updateRemainingStock">
+        update coupon_template
+        set remaining_stock = remaining_stock - 1
+        where id = #{templateId} and remaining_stock > 0
+    </update>
+
+    <select id="listAvailableTemplates" resultType="com.sky.entity.CouponTemplate">
+        select * from coupon_template
+        where status = 1
+          and remaining_stock > 0
+          and valid_start_time &lt;= now()
+          and valid_end_time &gt;= now()
+        order by id desc
+    </select>
+
+    <select id="listAllTemplates" resultType="com.sky.entity.CouponTemplate">
+        select * from coupon_template
+        order by id desc
+    </select>
+
+    <select id="selectUserCouponsByIds" resultType="com.sky.entity.UserCoupon">
+        select * from user_coupon
+        where user_id = #{userId}
+        and id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="listUserCoupons" resultType="com.sky.vo.CouponVO">
+        select * from user_coupon
+        <where>
+            user_id = #{userId}
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <update id="updateStatusToUsed">
+        update user_coupon
+        set status = 1, use_time = #{now}, order_id = #{orderId}
+        where user_id = #{userId}
+          and status = 0
+          and id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="releaseByOrderId">
+        update user_coupon
+        set status = 0, use_time = null, order_id = null
+        where order_id = #{orderId} and status = 1
+    </update>
+
+    <update id="markExpiredForUser">
+        update user_coupon
+        set status = 2
+        where user_id = #{userId} and status = 0 and valid_end_time &lt; #{now}
+    </update>
+
+    <update id="markExpiredByIds">
+        update user_coupon
+        set status = 2
+        where status = 0 and id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>
